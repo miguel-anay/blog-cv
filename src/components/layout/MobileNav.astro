@@ -150,6 +150,10 @@ const isActive = (href: string) => {
   const drawer = document.querySelector<HTMLElement>("[data-mobile-nav]");
 
   if (toggle && drawer) {
+    // The header's backdrop-filter makes it the containing block for fixed
+    // descendants, which would clip the drawer to the header's 64px box.
+    document.body.appendChild(drawer);
+
     const focusableSelectors =
       'a[href], button:not([disabled]), input, textarea, select, details, [tabindex]:not([tabindex="-1"])';
 

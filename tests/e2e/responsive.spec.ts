@@ -31,6 +31,14 @@ test.describe('mobile nav', () => {
     await expect(page.getByRole('link', { name: /blog/i }).first()).toBeVisible();
   });
 
+  test('drawer panel covers the full viewport height', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-mobile-nav-toggle]').click();
+    const box = await page.locator('.mobile-nav-drawer__inner').boundingBox();
+    expect(box?.y).toBe(0);
+    expect(box?.height).toBe(812);
+  });
+
   test('drawer closes with ESC', async ({ page }) => {
     await page.goto('/');
     const toggle = page.locator('[data-mobile-nav-toggle]');

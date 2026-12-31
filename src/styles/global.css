@@ -42,6 +42,8 @@
 
   /* Layout */
   --max-w: 1280px;
+  /* Sticky header box: 64px row + 1px border. Anything pinned under it uses this. */
+  --header-h: 65px;
   --pad-x: 32px;
   --section-pad-y: 64px;
   --hero-pad-y: 96px;
@@ -179,7 +181,7 @@ hr {
 .site-header__inner {
   max-width: var(--max-w);
   margin: 0 auto;
-  height: 64px;
+  height: calc(var(--header-h) - 1px);
   padding: 0 var(--pad-x);
   display: grid;
   grid-template-columns: auto 1fr auto;
