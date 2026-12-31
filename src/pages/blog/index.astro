@@ -3,21 +3,40 @@ import BaseHead from "../../components/seo/BaseHead.astro";
 import Header from "../../components/layout/Header.astro";
 import Footer from "../../components/layout/Footer.astro";
 import BlogCard from "./components/BlogCard.astro";
+import { fetchAllArticles, filterArticles, normalizeQuery, searchOutcome } from "../../features/blog/search";
 import { getArticles, getCategories, getCategoryCounts } from "../../lib/api";
 
 const PAGE_SIZE = 10;
-const page = 1;
+
+// Search lives in the page: getArticles has no text filter, so with `?q=` we load
+// the whole list once and filter/paginate it here. Without `q` the DB paginates.
+const q = normalizeQuery(Astro.url.searchParams.get("q"));
+const searching = q !== "";
+const requested = parseInt(Astro.url.searchParams.get("page") ?? "1", 10);
 
 const [articlesRes, categories, counts] = await Promise.all([
-  getArticles({ page, pageSize: PAGE_SIZE }),
+  searching
+    ? fetchAllArticles((p, size) => getArticles({ page: p, pageSize: size }))
+        .then((data) => ({ data, meta: { total: data.length, pageCount: 1 } }))
+    : getArticles({ page: 1, pageSize: PAGE_SIZE }),
   getCategories(),
   getCategoryCounts(),
 ]);
 
-const articles = articlesRes.data;
-const total = articlesRes.meta.total;
-const totalPages = articlesRes.meta.pageCount;
-const visible = articles;
+const allTotal = articlesRes.meta.total;
+const matches = searching ? filterArticles(articlesRes.data, q) : articlesRes.data;
+const outcome = searching ? searchOutcome(articlesRes.data.length, matches.length) : "results";
+const total = searching ? matches.length : allTotal;
+const totalPages = searching ? Math.max(1, Math.ceil(total / PAGE_SIZE)) : articlesRes.meta.pageCount;
+const page = searching ? Math.min(Math.max(1, Number.isNaN(requested) ? 1 : requested), totalPages) : 1;
+const visible = searching ? matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) : articlesRes.data;
+
+// Keep `q` in every pagination link.
+const pageHref = (n: number) => {
+  if (searching) return `/blog?q=${encodeURIComponent(q)}${n > 1 ? `&page=${n}` : ""}`;
+  return n === 1 ? "/blog" : `/blog/page/${n}`;
+};
+const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 ---
 
 <!doctype html>
@@ -25,7 +44,7 @@ const visible = articles;
   <head>
     <BaseHead
       title="Blog — Miguel Anay"
-      description={`${total} escritos sobre código, infra y la forma de construir cosas.`}
+      description={`${allTotal} escritos sobre código, infra y la forma de construir cosas.`}
     />
   </head>
   <body>
@@ -35,7 +54,7 @@ const visible = articles;
       <section class="page-head">
         <div class="page-head__inner">
           <p class="page-head__eyebrow">Blog</p>
-          <h1 class="page-head__title">{total} artículos</h1>
+          <h1 class="page-head__title">{allTotal} artículos</h1>
           <p class="page-head__lead">Escritos sobre código, infraestructura y la forma de construir cosas. Filtrá por tema o buscá por palabra.</p>
           <form class="search-row" role="search">
             <label class="search" aria-label="Buscar">
@@ -43,10 +62,11 @@ const visible = articles;
               <input
                 type="search"
                 name="q"
-                placeholder="Buscar por título, contenido o tag"
+                placeholder="Buscar por título, descripción o categoría"
                 class="search__input"
+                value={q}
+                maxlength={200}
               />
-              <span class="kbd">⌘K</span>
             </label>
           </form>
         </div>
@@ -73,8 +93,23 @@ const visible = articles;
       <section class="posts">
         <div class="posts-inner">
           <div class="posts-head">
-            <span class="posts-count">Mostrando {visible.length} de {total}</span>
+            <span class="posts-count">
+              {outcome === "unavailable" ? "" : searching ? `${total} ${total === 1 ? "resultado" : "resultados"} para «${q}»` : `Mostrando ${visible.length} de ${total}`}
+            </span>
           </div>
+
+          {outcome === "unavailable" && (
+            <div class="search-empty">
+              <p>No se pudieron cargar los artículos. Intente de nuevo en unos minutos.</p>
+            </div>
+          )}
+
+          {outcome === "no-matches" && (
+            <div class="search-empty">
+              <p>No encontramos artículos para «{q}».</p>
+              <a href="/blog" class="search-empty__clear">Borrar la búsqueda</a>
+            </div>
+          )}
 
           <ol class="post-list">
             {visible.map((post: any, i: number) => (
@@ -94,11 +129,13 @@ const visible = articles;
             <nav class="pager" aria-label="Paginación">
               <span class="pager__info">Página {page} de {totalPages}</span>
               <div class="pager__nav">
-                <span class="pager__disabled">← Anterior</span>
-                <span class="pager__active">1</span>
-                {totalPages > 1 && <a href="/blog/page/2" class="pager__item">2</a>}
-                {totalPages > 2 && <a href="/blog/page/3" class="pager__item">3</a>}
-                {totalPages > 3 && <a href="/blog/page/2" class="pager__next">Siguiente →</a>}
+                {page > 1
+                  ? <a href={pageHref(page - 1)} class="pager__item">← Anterior</a>
+                  : <span class="pager__disabled">← Anterior</span>}
+                {pageNumbers.map((n) => n === page
+                  ? <span class="pager__active">{n}</span>
+                  : <a href={pageHref(n)} class="pager__item">{n}</a>)}
+                {page < totalPages && <a href={pageHref(page + 1)} class="pager__next">Siguiente →</a>}
               </div>
             </nav>
           )}
@@ -133,6 +170,8 @@ const visible = articles;
         border: 0;
         outline: 0;
       }
+      .search-empty { padding: 32px 0; color: var(--text-muted); }
+      .search-empty__clear { color: var(--text-strong); font-weight: 500; text-decoration: underline; }
       .search__input::placeholder { color: var(--text-dim); }
 
       .filter-section { border-bottom: 1px solid var(--border-dim); }

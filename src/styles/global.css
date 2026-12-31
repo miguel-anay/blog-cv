@@ -733,9 +733,11 @@ hr {
    GSAP ScrolLTrigger animates scaleX from 0 → fill width.
    ============================================================ */
 
+/* Filled by default: the markup carries the width, so the bars are right without
+   JS. The home script animates from 0 with gsap.fromTo; no CSS transition here. */
 .cat-cell__bar-fill {
   transform-origin: left;
-  transform: scaleX(0);
+  transform: scaleX(1);
   will-change: transform;
 }
 

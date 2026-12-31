@@ -225,27 +225,15 @@ const lastUpdated = allArticles[0]?.publishedAt
       <section class="section">
         <div class="cta-newsletter">
           <div class="cta-newsletter__l">
-            <span class="cta-newsletter__kicker">Newsletter mensual</span>
-            <h2 class="cta-newsletter__title">Una carta al mes, directo a tu correo.</h2>
+            <span class="cta-newsletter__kicker">RSS</span>
+            <h2 class="cta-newsletter__title">Seguí el blog desde tu lector favorito.</h2>
             <p class="cta-newsletter__desc">
-              Lo que aprendí, lo que rompí y lo que voy a intentar el mes
-              siguiente. Sin spam.
+              Cada artículo nuevo llega a tu lector de feeds, sin cuentas ni correo.
             </p>
           </div>
-          <form class="cta-newsletter__r" action="/newsletter/subscribe" method="post">
-            <div class="cta-newsletter__form">
-              <input
-                aria-label="Correo electrónico"
-                type="email"
-                name="email"
-                placeholder="tu@correo.com"
-                required
-                class="cta-newsletter__input"
-              />
-              <button type="submit" class="btn-primary cta-newsletter__btn">Suscribirse</button>
-            </div>
-            <p class="cta-newsletter__fine">Sin tracking. Cancelas con un clic.</p>
-          </form>
+          <div class="cta-newsletter__r">
+            <a href="/rss.xml" class="btn-primary cta-newsletter__btn">Suscribirse por RSS</a>
+          </div>
         </div>
       </section>
     </main>
@@ -650,34 +638,10 @@ const lastUpdated = allArticles[0]?.publishedAt
         margin: 0;
         max-width: 460px;
       }
-      .cta-newsletter__form {
-        display: flex;
-        gap: 8px;
-      }
-      .cta-newsletter__input {
-        flex: 1;
-        min-width: 0;
-        height: 40px;
-        padding: 0 12px;
-        font-family: var(--font-sans);
-        font-size: var(--fs-sm);
-        color: var(--text);
-        background: var(--bg);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-md);
-        outline: 0;
-        transition: border-color 0.15s ease;
-      }
-      .cta-newsletter__input:focus { border-color: var(--accent-bright); }
-      .cta-newsletter__input::placeholder { color: var(--text-dim); }
       .cta-newsletter__btn {
+        display: inline-flex;
+        align-items: center;
         height: 40px;
-        cursor: pointer;
-      }
-      .cta-newsletter__fine {
-        font-size: var(--fs-micro);
-        color: var(--text-dim);
-        margin: 8px 0 0;
       }
 
       /* Reduced-motion: nothing animates (HeroCanvas.astro never loads the

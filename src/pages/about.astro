@@ -3,6 +3,9 @@ import BaseHead from "../components/seo/BaseHead.astro";
 import Header from "../components/layout/Header.astro";
 import Footer from "../components/layout/Footer.astro";
 
+// Built from the configured site so the links follow the canonical domain.
+const shareUrl = encodeURIComponent(new URL("/about", Astro.site).href);
+
 const stack = [
   ["lenguajes",  "TypeScript · C# · Python · SQL"],
   ["frontend",   "Astro · Next.js · Angular · React · Tailwind"],
@@ -197,19 +200,19 @@ const lastUpdate = "2026-05-28";
           </p>
           <div class="share-actions">
             <a
-              href="https://wa.me/?text=Conocé%20a%20Miguel%20Anay%20—%20Forward%20Deployed%20Engineer%2C%20especialista%20en%20ecommerce%20e%20importación%20desde%20China.%20https%3A%2F%2Fblog.miguel-anay.nom.pe%2Fabout"
+              href={`https://wa.me/?text=Conocé%20a%20Miguel%20Anay%20—%20Forward%20Deployed%20Engineer%2C%20especialista%20en%20ecommerce%20e%20importación%20desde%20China.%20${shareUrl}`}
               target="_blank"
               rel="noopener"
               class="share-btn"
             >WhatsApp</a>
             <a
-              href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fblog.miguel-anay.nom.pe%2Fabout"
+              href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`}
               target="_blank"
               rel="noopener"
               class="share-btn"
             >LinkedIn</a>
             <a
-              href="https://twitter.com/intent/tweet?text=Conocé%20a%20Miguel%20Anay%20—%20Forward%20Deployed%20Engineer%2C%20especialista%20en%20ecommerce%20e%20importación%20desde%20China.&url=https%3A%2F%2Fblog.miguel-anay.nom.pe%2Fabout"
+              href={`https://twitter.com/intent/tweet?text=Conocé%20a%20Miguel%20Anay%20—%20Forward%20Deployed%20Engineer%2C%20especialista%20en%20ecommerce%20e%20importación%20desde%20China.&url=${shareUrl}`}
               target="_blank"
               rel="noopener"
               class="share-btn"

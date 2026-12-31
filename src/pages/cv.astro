@@ -52,8 +52,7 @@ const cursosByCategory = cursos.reduce<Record<string, typeof cursos>>((acc, curs
             <div class="cv-role">Ingeniero de software · Lima, PE</div>
             <p class="cv-summary">{personal.descripcion}</p>
             <div class="cv-actions">
-              <a href="/cv.pdf" class="btn-primary">Descargar PDF</a>
-              <a href="/cv.json" class="btn-ghost">JSON Resume</a>
+              <a href="/cv.json" class="btn-primary">Descargar JSON</a>
               {personal.linkedin && (
                 <a href={personal.linkedin} target="_blank" rel="noopener" class="btn-ghost">LinkedIn →</a>
               )}
