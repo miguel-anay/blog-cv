@@ -32,7 +32,7 @@ Supuesto (no pedido explícitamente): cada regla lleva un test E2E donde sea pra
 | T1 | S1 | #38 | inline, corrección delegada | hecho | PR #42, merge `598487d` en `main`; 128 E2E en verde; revisión a ciegas aprobada |
 | T2 | S2 | #39 | carga 3D inline; resto delegado (contexto de la sesión) | hecho salvo L7 | `tests/e2e/loading-polish.spec.ts` (11 de 17 en rojo antes, 17 verdes después); 196 E2E en verde |
 | T3 | S3 | #40 | delegado (contexto de la sesión) | hecho | `tests/e2e/broken-pages.spec.ts` (rojo antes, verde después), `src/features/blog/search.test.ts` |
-| T4 | S4 | #41 | por definir | pendiente | |
+| T4 | S4 | #41 | delegado (contexto de la sesión); renderer y docs inline | hecho | `tests/e2e/minor-fixes.spec.ts` (rojo antes, verde después) |
 
 ## Log
 
@@ -69,3 +69,9 @@ Supuesto (no pedido explícitamente): cada regla lleva un test E2E donde sea pra
   así que las páginas que devolvían `new Response(null, { status: 404 })` no se tocaron. El buscador
   filtra en la página sobre `getArticles`, sin SQL nuevo. Pendiente para T4: `src/lib/constants.ts`
   conserva `SITE_TITLE = 'Blog Dev'` y `SITE_DESCRIPTION = 'Welcome to my website!'` de la plantilla.
+- **L11** (2026-12-31, T4): de las cinco sospechas se reprodujeron y se arreglaron cuatro (URLs y tablas
+  largas en artículos, resultados del buscador de docs cortados por el panel en teléfono, ícono del tema
+  que parpadeaba, intento «En progreso» sin enlace para continuar); el enlace `/blog//` no ocurre con
+  datos reales y quedó con un valor de respaldo. La rama Strapi de `RichTextRenderer.astro` se dejó:
+  `body` es JSON libre y no se puede probar que `__component` nunca aparezca. `SITE_TITLE` y
+  `SITE_DESCRIPTION` copian los valores que el home ya toma de la base.

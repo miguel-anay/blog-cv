@@ -14,6 +14,11 @@ const q = normalizeQuery(Astro.url.searchParams.get("q"));
 const searching = q !== "";
 const requested = parseInt(Astro.url.searchParams.get("page") ?? "1", 10);
 
+// The canonical pager is /blog/page/N; without a search `?page=N` would be silently ignored.
+if (!searching && /^\d+$/.test(Astro.url.searchParams.get("page") ?? "") && requested > 1) {
+  return Astro.redirect(`/blog/page/${requested}`);
+}
+
 const [articlesRes, categories, counts] = await Promise.all([
   searching
     ? fetchAllArticles((p, size) => getArticles({ page: p, pageSize: size }))
@@ -45,6 +50,7 @@ const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
     <BaseHead
       title="Blog — Miguel Anay"
       description={`${allTotal} escritos sobre código, infra y la forma de construir cosas.`}
+      noindex={searching}
     />
   </head>
   <body>

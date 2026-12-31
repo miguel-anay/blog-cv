@@ -70,6 +70,16 @@ const showSessions = isDiplomado && sessions.length > 0;
   const nav = document.querySelector<HTMLElement>('.course-nav');
   const mode = nav?.dataset.mode;
 
+  // The list is only collapsible on phones; a closed <details> would keep it hidden
+  // after the window is widened to the desktop layout.
+  const details = document.querySelector<HTMLDetailsElement>('.course-nav__details');
+  const desktop = window.matchMedia('(min-width: 768px)');
+  const showOnDesktop = () => {
+    if (details && desktop.matches) details.open = true;
+  };
+  showOnDesktop();
+  desktop.addEventListener('change', showOnDesktop);
+
   if (mode === 'course') {
     const navItems = document.querySelectorAll<HTMLAnchorElement>('.course-nav__item');
     const sections = document.querySelectorAll<HTMLElement>('.course-section');

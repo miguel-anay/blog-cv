@@ -341,7 +341,8 @@ const updated = lastModified?.toLocaleDateString('es-PE', { year: 'numeric', mon
       }
       @media (max-width: 767px) {
         .docs { grid-template-columns: minmax(0, 1fr); padding: 20px 16px 48px; gap: 20px; }
-        .docs-side { position: static; max-height: none; }
+        /* overflow: visible so the absolutely positioned search results are not clipped. */
+        .docs-side { position: static; max-height: none; overflow: visible; }
         .docs-side__back, .docs-side__repo { display: none; }
         .docs-side__toggle {
           display: flex;

@@ -91,6 +91,7 @@ const fmt = (d: Date) =>
                     </>
                   ) : (
                     <span class="history-item__pending">En progreso</span>
+                      <a href={`/exams/${slug}/attempt/${attempt.id}`} class="history-item__resume">Continuar →</a>
                   )}
                 </li>
               ))}
@@ -218,6 +219,7 @@ const fmt = (d: Date) =>
       .history-item__score { color: var(--text-strong); font-weight: 600; }
       .history-item__detail { color: var(--text-muted); }
       .history-item__pending { color: var(--text-dim); }
+      .history-item__resume { color: var(--link); font-weight: 500; }
       .history-item__auto { color: var(--text-dim); font-size: var(--fs-caption); }
 
       .empty {

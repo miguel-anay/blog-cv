@@ -11,7 +11,7 @@ const { blocks = [] } = Astro.props;
 
 const processedBlocks = blocks;
 
-// Helper function to render text nodes with formatting (similar to DynamicContent.astro)
+// Helper function to render text nodes with formatting
 function renderTextNode(node: TextNode) {
   let text = node.text;
   let className = "";
@@ -138,9 +138,8 @@ function isLinkNode(node: any): boolean {
               </svg>
             </div>
             <div class="code-block-body">
-              <pre>
-                <code class={`language-${language}`}>{codeContent}</code>
-              </pre>
+              {/* One line: whitespace inside <pre> renders as blank first and last lines. */}
+              <pre><code class={`language-${language}`}>{codeContent}</code></pre>
             </div>
           </div>
         );
@@ -260,9 +259,7 @@ function isLinkNode(node: any): boolean {
                 </svg>
               </div>
               <div class="code-block-body">
-                <pre>
-                  <code class={`language-${language}`}>{block.code}</code>
-                </pre>
+                <pre><code class={`language-${language}`}>{block.code}</code></pre>
               </div>
             </div>
           );

@@ -8,8 +8,16 @@
   aria-label="Cambiar modo claro / oscuro"
   title="Modo claro / oscuro"
 >
-  <span data-mode-icon aria-hidden="true">☾</span>
+  <span data-mode-icon aria-hidden="true"><span class="icon-moon">☾</span><span class="icon-sun">☀</span></span>
 </button>
+
+<style is:global>
+  /* The icon follows the data-mode attribute the head script sets before first paint,
+     so a reload in dark mode never flashes the moon. */
+  .mode-toggle .icon-sun { display: none; }
+  [data-mode="dark"] .mode-toggle .icon-moon { display: none; }
+  [data-mode="dark"] .mode-toggle .icon-sun { display: inline; }
+</style>
 
 <script>
   (function () {
@@ -20,22 +28,13 @@
       return document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
     }
 
-    function render(mode: string) {
-      document.querySelectorAll<HTMLElement>('[data-mode-icon]').forEach((el) => {
-        el.textContent = mode === 'dark' ? '☀' : '☾';
-      });
-    }
-
     function applyMode(mode: string) {
       if (mode === 'dark') document.documentElement.setAttribute('data-mode', 'dark');
       else document.documentElement.removeAttribute('data-mode');
       // Persist only explicit choices, so the default can change later.
       try { localStorage.setItem(STORAGE_KEY, mode); } catch {}
-      render(mode);
       document.dispatchEvent(new CustomEvent('modechange', { detail: { mode } }));
     }
-
-    render(getCurrent());
 
     document.querySelectorAll<HTMLButtonElement>('[data-mode-toggle]').forEach((btn) => {
       btn.addEventListener('click', () => applyMode(getCurrent() === 'dark' ? 'light' : 'dark'));
