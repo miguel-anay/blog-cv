@@ -236,9 +236,14 @@
 
 .article-byline__meta {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 2px 8px;
   font-size: var(--fs-caption);
   color: var(--text-dim);
+}
+
+.article-byline__meta > * {
+  white-space: nowrap;
 }
 
 .article-byline__sep {

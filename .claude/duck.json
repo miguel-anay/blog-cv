@@ -1,0 +1,32 @@
+{
+  "tickets": { "proveedor": "github" },
+  "github": {
+    "proyecto": { "owner": "miguel-anay", "numero": 7 },
+    "estados": {
+      "pendiente": "Todo"
+    }
+  },
+  "git": {
+    "prefijos": ["feat", "fix", "refactor", "docs", "chore"],
+    "orgGithub": "miguel-anay"
+  },
+  "convenciones": ".claude/duck/convenciones.md",
+  "docs": "docs",
+  "adr": "docs/adr",
+  "odd": {
+    "tareas": "odd/tasks",
+    "versionado": true
+  },
+  "pruebas": {
+    "cuando": "riesgo",
+    "riesgo": ["src/pages/api", "src/middleware", "src/lib/migrations", "src/lib/exam-api", "src/features/docs"],
+    "defecto": ["adversarial"],
+    "e2e": {
+      ".": {
+        "comando": "pnpm test",
+        "tests": "tests/e2e",
+        "pantalla": ["src/pages", "src/components", "src/features", "src/styles", ".astro"]
+      }
+    }
+  }
+}

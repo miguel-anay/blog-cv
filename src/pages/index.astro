@@ -755,8 +755,10 @@ const lastUpdated = allArticles[0]?.publishedAt
          hiding it there threw away content for no gain. Note the media `width`
          and `innerWidth` disagree under mobile emulation (an iPad portrait
          reports 820 to CSS and 933 to JS), so this threshold is deliberately
-         far from both. */
-      @media (max-aspect-ratio: 6/5) and (max-width: 600px) {
+         far from both. Gated on motion because the copy only makes way for the
+         scene: with reduced motion HeroCanvas.astro never loads it, and the
+         page would be left with a headline and no way to act on it. */
+      @media (max-aspect-ratio: 6/5) and (max-width: 600px) and (prefers-reduced-motion: no-preference) {
         .hero__lede,
         .hero .eyebrow,
         .hero__cta,

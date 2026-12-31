@@ -50,8 +50,13 @@ const updated = lastModified?.toLocaleDateString('es-PE', { year: 'numeric', mon
         <a href="/docs" class="docs-side__back">← Todas las docs</a>
         <p class="docs-side__repo">{repo.title}</p>
 
-        <!-- Open by default (desktop, no-JS); the script below collapses it on small screens. -->
+        <!-- Open by default (desktop, no-JS). On small screens the inline script
+             right after the opening tag collapses it while the page is still
+             parsing, so the article never jumps up after first paint. -->
         <details id="docs-tree-panel" class="docs-side__panel" open>
+          <script is:inline>
+            if (window.matchMedia('(max-width: 767px)').matches) document.currentScript.parentElement.open = false;
+          </script>
           <summary class="docs-side__toggle">
             <span>Menú</span>
             <span class="docs-side__current">{navLabel(current)}</span>
@@ -361,9 +366,7 @@ const updated = lastModified?.toLocaleDateString('es-PE', { year: 'numeric', mon
     </style>
 
     <script>
-      // Collapse the docs nav on small screens so the article comes first.
       const panel = document.getElementById('docs-tree-panel') as HTMLDetailsElement | null;
-      if (panel && window.matchMedia('(max-width: 767px)').matches) panel.open = false;
 
       // Client-side search over /docs/search.json (loaded on first focus). "/" focuses the box.
       type Entry = { repo: string; title: string; url: string; headings: string[] };

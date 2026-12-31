@@ -188,6 +188,9 @@ const sessions = groupSessions(activeSection?.resources ?? []);
 
       .course-sidebar {
         display: block;
+        /* The grid aligns items to the start, which shrinks this column to the
+           nav's own height and leaves the sticky nav no room to travel. */
+        align-self: stretch;
       }
 
       .course-main { min-width: 0; }
@@ -213,7 +216,7 @@ const sessions = groupSessions(activeSection?.resources ?? []);
         }
         aside[data-diplomado] {
           position: sticky;
-          top: 0;
+          top: var(--header-h);
           z-index: 50;
           border-radius: 0;
           padding: 0;

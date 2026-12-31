@@ -204,7 +204,8 @@ const showSessions = isDiplomado && sessions.length > 0;
     /* Diplomado: vertical sticky nav */
     .course-nav[data-mode="diplomado"] {
       position: sticky;
-      top: 0;
+      /* Below the sticky site header, which would otherwise cover it. */
+      top: var(--header-h);
       z-index: 50;
       max-height: 50vh;
       overflow-y: auto;

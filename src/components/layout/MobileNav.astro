@@ -150,6 +150,10 @@ const isActive = (href: string) => {
   const drawer = document.querySelector<HTMLElement>("[data-mobile-nav]");
 
   if (toggle && drawer) {
+    // The header's backdrop-filter makes it the containing block for fixed
+    // descendants, which would clip the drawer to the header's 64px box.
+    document.body.appendChild(drawer);
+
     const focusableSelectors =
       'a[href], button:not([disabled]), input, textarea, select, details, [tabindex]:not([tabindex="-1"])';
 
@@ -202,6 +206,12 @@ const isActive = (href: string) => {
       if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
         closeDrawer();
       }
+    });
+
+    // The drawer lives in <body>, so the wrapper's display:none no longer hides
+    // it once the viewport reaches the desktop breakpoint.
+    window.matchMedia("(min-width: 768px)").addEventListener("change", (e) => {
+      if (e.matches && toggle.getAttribute("aria-expanded") === "true") closeDrawer();
     });
 
     // Focus trap: Tab / Shift+Tab cycle within drawer
