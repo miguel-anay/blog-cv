@@ -1,0 +1,53 @@
+---
+import BaseHead from "../components/seo/BaseHead.astro";
+import Header from "../components/layout/Header.astro";
+import Footer from "../components/layout/Footer.astro";
+
+// Pages that find no item return `new Response(null, { status: 404 })`; this page
+// is what the visitor should see instead of a blank screen.
+Astro.response.status = 404;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <BaseHead
+      title="Página no encontrada — Miguel Anay"
+      description="La página que buscás no existe o cambió de lugar."
+    />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <Header />
+
+    <main>
+      <section class="page-head">
+        <div class="page-head__inner">
+          <p class="page-head__eyebrow">Error 404</p>
+          <h1 class="page-head__title">Página no encontrada</h1>
+          <p class="page-head__lead">La página que buscás no existe o cambió de lugar. Podés volver al inicio o explorar los artículos del blog.</p>
+          <p class="nf-actions">
+            <a href="/" class="nf-link">Volver al inicio</a>
+            <a href="/blog" class="nf-link">Ir al blog</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <Footer />
+
+    <style>
+      .nf-actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
+      .nf-link {
+        font-size: var(--fs-sm);
+        font-weight: 500;
+        color: var(--text-strong);
+        padding: 8px 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-full);
+        background: var(--bg-raised);
+      }
+      .nf-link:hover { border-color: var(--border-strong); }
+    </style>
+  </body>
+</html>

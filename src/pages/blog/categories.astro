@@ -1,40 +1,22 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseHead from '../../components/seo/BaseHead.astro';
 import Footer from '../../components/layout/Footer.astro';
 import Header from '../../components/layout/Header.astro';
 import CategoryCard from '../../components/CategoryCard.astro';
+import { getCategories, getCategoryCounts } from '../../lib/api';
 import { SITE_TITLE } from '../../lib/constants';
 
-const posts = await getCollection('blog');
+// Same source as the rest of the site (the database), not the build-time collection.
+const [categories, counts] = await Promise.all([getCategories(), getCategoryCounts()]);
 
-// Get unique categories with post counts
-const categoryMap = new Map();
-posts.forEach(post => {
-	if (post.data.categories && Array.isArray(post.data.categories)) {
-		post.data.categories.forEach(cat => {
-			if (cat && cat.slug) {
-				if (!categoryMap.has(cat.slug)) {
-					categoryMap.set(cat.slug, {
-						...cat,
-						count: 0
-					});
-				}
-				categoryMap.get(cat.slug).count++;
-			}
-		});
-	}
-});
-
-// Map categories with articleCount property (CategoryCard expects this)
-const categoriesWithCount = Array.from(categoryMap.values())
-	.sort((a, b) => a.name.localeCompare(b.name))
-	.map(cat => ({
-		name: cat.name,
+const categoriesWithCount = categories
+	.map((cat) => ({
+		name: cat.name ?? cat.slug,
 		slug: cat.slug,
-		description: cat.description,
-		articleCount: cat.count
-	}));
+		description: cat.description ?? undefined,
+		articleCount: counts[cat.slug] ?? 0,
+	}))
+	.sort((a, b) => a.name.localeCompare(b.name));
 
 const pageTitle = `Categorías - ${SITE_TITLE}`;
 ---

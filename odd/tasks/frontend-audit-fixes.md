@@ -31,7 +31,7 @@ Supuesto (no pedido explícitamente): cada regla lleva un test E2E donde sea pra
 |---|---|---|---|---|---|
 | T1 | S1 | #38 | inline, corrección delegada | hecho | PR #42, merge `598487d` en `main`; 128 E2E en verde; revisión a ciegas aprobada |
 | T2 | S2 | #39 | carga 3D inline; resto delegado (contexto de la sesión) | hecho salvo L7 | `tests/e2e/loading-polish.spec.ts` (11 de 17 en rojo antes, 17 verdes después); 196 E2E en verde |
-| T3 | S3 | #40 | por definir | pendiente | |
+| T3 | S3 | #40 | delegado (contexto de la sesión) | hecho | `tests/e2e/broken-pages.spec.ts` (rojo antes, verde después), `src/features/blog/search.test.ts` |
 | T4 | S4 | #41 | por definir | pendiente | |
 
 ## Log
@@ -62,3 +62,10 @@ Supuesto (no pedido explícitamente): cada regla lleva un test E2E donde sea pra
   y cada página lo libera al animar. Si los scripts tardan más de 1,5 s el texto se muestra igual y la
   animación de entrada se saltea, para no volver a esconder lo que ya se está leyendo. Contraste medido:
   `--accent-text #007f62` 4,99:1 sobre blanco (antes 2,66:1), `--text-dim #6e6e6e` 5,10:1 (antes 3,54:1).
+- **L9** (2026-12-31, T3, decisiones del dueño): newsletter → «Reemplazar por RSS»; botones del CV →
+  «JSON sí, PDF fuera» (`/cv.json` sale de `getCv()` y expone lo mismo que muestra `/cv`, sin los `id`);
+  imagen de preview → «Generar una simple» (`public/og-default.png`, 1200×630, reemplazable).
+- **L10** (2026-12-31, T3): Astro ya renderiza `src/pages/404.astro` para una respuesta 404 sin cuerpo,
+  así que las páginas que devolvían `new Response(null, { status: 404 })` no se tocaron. El buscador
+  filtra en la página sobre `getArticles`, sin SQL nuevo. Pendiente para T4: `src/lib/constants.ts`
+  conserva `SITE_TITLE = 'Blog Dev'` y `SITE_DESCRIPTION = 'Welcome to my website!'` de la plantilla.
