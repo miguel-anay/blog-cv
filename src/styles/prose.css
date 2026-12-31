@@ -173,7 +173,7 @@
 }
 
 .article-crumb__cat {
-  color: var(--accent) !important;
+  color: var(--accent-text) !important;
 }
 
 .article-title {

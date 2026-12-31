@@ -20,6 +20,22 @@ export function registerPlugins(): void {
 }
 
 // ---------------------------------------------------------------------------
+// releaseIntro
+// Lifts the pre-paint hide (html.anim-pending, set in BaseHead.astro). Call it
+// right before starting an intro tween, and make that tween a fromTo() with an
+// explicit visible end: gsap.from() would read the hidden state as its target.
+// ---------------------------------------------------------------------------
+// Returns false when the safety timeout already gave the text back: the caller
+// then skips its intro, because hiding text the visitor is already reading to
+// fade it in again is the flicker this guard exists to remove.
+export function releaseIntro(): boolean {
+  const root = document.documentElement;
+  const pending = root.classList.contains("anim-pending");
+  root.classList.remove("anim-pending");
+  return pending;
+}
+
+// ---------------------------------------------------------------------------
 // splitWords
 // Awaits fonts before splitting so web-font glyphs are measured correctly.
 // Always goes through whenFontsReady() — never call SplitText.create() directly.

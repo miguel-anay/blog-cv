@@ -68,6 +68,16 @@ export async function init(canvas: HTMLCanvasElement): Promise<void> {
     detach = attachScrollDriver(stageEl, "hero"); // 2. driver starts writing
   }
 
+  // Room is a purely decorative desk backdrop — its own failure (404, bad
+  // parse) should never take the avatar down with it, so it's tried
+  // independently and just omitted from the scene on failure. Started here,
+  // not after the avatar, so both download and parse at the same time; it
+  // reads nothing from the avatar at init.
+  const roomReady = room.init(ctx).catch(() => {
+    room.destroy();
+    return false;
+  });
+
   // Avatar load is async and third-party (may 404/fail to parse) — never let it break the page.
   let usedAvatar = false;
   try {
@@ -78,19 +88,13 @@ export async function init(canvas: HTMLCanvasElement): Promise<void> {
 
   if (!started || !ctx) {
     avatar.destroy(); // destroy() ran mid-load (e.g. context lost) — undo any partial allocation
+    void roomReady.then(() => room.destroy());
     return;
   }
 
   if (usedAvatar) {
     active = [avatar];
-    // Room is a purely decorative desk backdrop — its own failure (404, bad
-    // parse) should never take the avatar down with it, so it's tried
-    // independently and just omitted from the scene on failure.
-    try {
-      if (await room.init(ctx)) active.push(room);
-    } catch {
-      room.destroy();
-    }
+    if (await roomReady) active.push(room);
 
     // Hologram twin and camera waypoints are both derived purely from the
     // already-loaded avatar (no I/O) — hologram failing (mismatched mesh
@@ -125,9 +129,14 @@ export async function init(canvas: HTMLCanvasElement): Promise<void> {
     }
   } else {
     avatar.destroy(); // no-op if init() failed before allocating anything
+    void roomReady.then(() => room.destroy()); // the desk has no place behind the blob
     heroBlob.init(ctx);
     active = [heroBlob];
   }
+
+  // Ease the finished scene in instead of popping it over the page. GSAP owns
+  // this opacity: no CSS transition on .hero-canvas (see CLAUDE.md gotchas).
+  gsap.fromTo(canvas, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power1.out" });
 
   gsap.ticker.add(tick); // 4. loop last — nothing renders a half-built scene
 }

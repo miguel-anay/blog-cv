@@ -44,6 +44,14 @@ const {
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={new URL(image, Astro.url)} />
 
+<!-- Fonts: linked from the head (not a CSS @import, which blocks until global.css is parsed) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap"
+/>
+
 <!-- RSS -->
 <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={new URL("rss.xml", Astro.site)} />
 
@@ -60,5 +68,21 @@ const {
         document.documentElement.setAttribute('data-mode', 'dark');
       }
     } catch (e) {}
+  })();
+</script>
+
+<!--
+  Intro-animation guard.
+  The hero scripts are deferred modules, so without this the text paints, vanishes
+  when gsap.from() hides it, then fades in. global.css hides the intro targets while
+  html.anim-pending is set; each page script calls releaseIntro() right before it
+  animates. If no script ever runs, this timer gives the text back.
+-->
+<script is:inline>
+  (function () {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var root = document.documentElement;
+    root.classList.add('anim-pending');
+    setTimeout(function () { root.classList.remove('anim-pending'); }, 1500);
   })();
 </script>

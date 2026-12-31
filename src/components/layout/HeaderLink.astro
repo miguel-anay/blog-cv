@@ -16,7 +16,7 @@ const isActive = href === pathname || href === '/' + (subpath?.[0] || '');
 		{ 'font-bold': isActive },
 		className
 	]}
-	style={isActive ? 'color: var(--accent)' : ''}
+	style={isActive ? 'color: var(--accent-text)' : ''}
 	{...props}
 >
 	<slot />

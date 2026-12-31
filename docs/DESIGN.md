@@ -47,12 +47,14 @@ Quien llega desde un CV tiene que leer contenido, no decoraciones. Por eso el si
 | `--border` | `#e5e5e5` | Líneas finas, bordes de tarjeta |
 | `--text` / `--text-strong` | `#1c1c1e` / `#0a0a0a` | Cuerpo / títulos |
 | `--text-muted` | `#5a5a5c` | Descripciones |
-| `--accent` | `#00b48a` | Enlaces y acento legible sobre blanco |
+| `--accent` | `#00b48a` | Color de marca para rellenos, puntos y bordes. No para texto sobre blanco (2,7:1) |
+| `--accent-text` | `#007f62` | El acento cuando se usa como color de texto (5,0:1 sobre `--bg`); en modo oscuro vale `#00d4a4` |
+| `--text-dim` | `#6e6e6e` | Fechas y texto auxiliar (5,1:1 sobre `--bg`) |
 | `--accent-bright` | `#00d4a4` | Indicadores activos, CTA de acento |
 | `--primary` | `#0a0a0a` | Botón principal (pill negro) |
 | `--code-bg` | `#1c1c1e` | Bloques de código (oscuros en ambos modos) |
 
-El modo oscuro redefine los mismos tokens bajo `html[data-mode="dark"]`. Los componentes no saben en qué modo
+El modo oscuro redefine los mismos tokens bajo `html[data-mode="dark"]` y declara `color-scheme: dark` (el claro, `light`) para que los controles nativos y las barras de desplazamiento acompañen. Los componentes no saben en qué modo
 están.
 
 ### Forma y espacio
