@@ -13,6 +13,42 @@ test.describe('responsive layout — no horizontal overflow', () => {
   }
 });
 
+test.describe('home hero 3D assets', () => {
+  test('the head preloads the models the scene needs first', async ({ page }) => {
+    await page.goto('/');
+    const preloaded = await page
+      .locator('head link[rel="preload"]')
+      .evaluateAll((links) => links.map((l) => l.getAttribute('href')));
+    expect(preloaded).toEqual(
+      expect.arrayContaining([
+        '/models/_eval/avatar.glb',
+        '/models/_eval/room.glb',
+        '/models/_eval/room.webp',
+      ]),
+    );
+  });
+
+  test('the room starts downloading before the avatar finishes', async ({ page }) => {
+    let avatarFinished = false;
+    let roomStartedFirst = false;
+    page.on('requestfinished', (r) => {
+      if (r.url().endsWith('/avatar.glb')) avatarFinished = true;
+    });
+    page.on('request', (r) => {
+      if (r.url().endsWith('/room.glb')) roomStartedFirst = !avatarFinished;
+    });
+    // Hold the avatar back so a sequential loader cannot start the room first.
+    await page.route('**/avatar.glb', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+    const roomRequest = page.waitForRequest('**/room.glb');
+    await page.goto('/');
+    await roomRequest;
+    expect(roomStartedFirst).toBe(true);
+  });
+});
+
 test.describe('mobile nav', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 

@@ -37,16 +37,19 @@
     }
   }
 
-  if (canvas && !matchMedia("(prefers-reduced-motion: reduce)").matches && hasWebGL()) {
-    const load = () =>
+  // index.astro hides the hero copy on phones to make room for the scene. When
+  // the scene cannot run, this flag gives the copy back (see the CSS there).
+  const markStatic = () => document.documentElement.setAttribute("data-hero-static", "");
+
+  if (canvas && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (hasWebGL()) {
+      // Start right away: this is a deferred module script, so the page is
+      // already parsed, and waiting for an idle period only delayed the scene.
       import("../three")
         .then((m) => m.init(canvas))
-        .catch(() => {});
-
-    if ("requestIdleCallback" in window) {
-      requestIdleCallback(load, { timeout: 2000 });
+        .catch(markStatic);
     } else {
-      setTimeout(load, 300);
+      markStatic();
     }
   }
 </script>
