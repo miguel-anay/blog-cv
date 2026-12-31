@@ -57,6 +57,15 @@ const lastUpdated = allArticles[0]?.publishedAt
 <html lang="es">
   <head>
     <BaseHead title={pageTitle} description={pageDescription} />
+    <!-- Hero scene assets, fetched alongside the page instead of after the
+         three.js chunk runs. Same reduced-motion gate as HeroCanvas.astro, so
+         visitors who never load the scene never download them. `crossorigin`
+         is load-bearing on all three: GLTFLoader uses fetch() and
+         TextureLoader an anonymous-CORS <img>, and a preload whose
+         credentials mode differs is discarded and downloaded again. -->
+    <link rel="preload" href="/models/_eval/avatar.glb" as="fetch" crossorigin media="(prefers-reduced-motion: no-preference)" />
+    <link rel="preload" href="/models/_eval/room.glb" as="fetch" crossorigin media="(prefers-reduced-motion: no-preference)" />
+    <link rel="preload" href="/models/_eval/room.webp" as="image" crossorigin media="(prefers-reduced-motion: no-preference)" />
   </head>
   <body>
     <Header />
@@ -246,15 +255,19 @@ const lastUpdated = allArticles[0]?.publishedAt
     <script>
       import gsap from 'gsap';
       import { ScrollTrigger } from 'gsap/ScrollTrigger';
-      import { registerPlugins } from '../lib/gsap-utils';
+      import { registerPlugins, releaseIntro } from '../lib/gsap-utils';
 
       registerPlugins();
 
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       if (!reducedMotion) {
-        gsap.from('.hero .eyebrow, .hero__title, .hero__lede', { autoAlpha: 0, y: 12, stagger: 0.08, duration: 0.45 });
-        gsap.from('.hero__cta a', { autoAlpha: 0, y: 12, stagger: 0.08, duration: 0.35, delay: 0.2 });
+        // fromTo, not from: while html.anim-pending is set the targets are
+        // visibility:hidden, and from() would take that as the end state.
+        if (releaseIntro()) {
+          gsap.fromTo('.hero .eyebrow, .hero__title, .hero__lede', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.45 });
+          gsap.fromTo('.hero__cta a', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.35, delay: 0.2 });
+        }
         document.querySelectorAll<HTMLElement>('.stat__v').forEach(el => {
           const raw = el.textContent ?? '';
           const parsed = parseFloat(raw);
@@ -565,7 +578,7 @@ const lastUpdated = allArticles[0]?.publishedAt
       }
       .featured__tag {
         font-weight: 500;
-        color: var(--accent);
+        color: var(--accent-text);
         background: var(--accent-soft);
         border-radius: var(--radius-full);
         padding: 2px 10px;
@@ -619,7 +632,7 @@ const lastUpdated = allArticles[0]?.publishedAt
         display: block;
         font-size: var(--fs-caption);
         font-weight: 500;
-        color: var(--accent);
+        color: var(--accent-text);
         margin-bottom: 8px;
       }
       .cta-newsletter__title {
@@ -759,10 +772,10 @@ const lastUpdated = allArticles[0]?.publishedAt
          scene: with reduced motion HeroCanvas.astro never loads it, and the
          page would be left with a headline and no way to act on it. */
       @media (max-aspect-ratio: 6/5) and (max-width: 600px) and (prefers-reduced-motion: no-preference) {
-        .hero__lede,
-        .hero .eyebrow,
-        .hero__cta,
-        .hero__stats {
+        :root:not([data-hero-static]) .hero__lede,
+        :root:not([data-hero-static]) .hero .eyebrow,
+        :root:not([data-hero-static]) .hero__cta,
+        :root:not([data-hero-static]) .hero__stats {
           display: none;
         }
       }

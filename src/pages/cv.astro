@@ -224,12 +224,14 @@ const cursosByCategory = cursos.reduce<Record<string, typeof cursos>>((acc, curs
     <script>
       import gsap from 'gsap';
       import { ScrollTrigger } from 'gsap/ScrollTrigger';
-      import { registerPlugins } from '../lib/gsap-utils';
+      import { registerPlugins, releaseIntro } from '../lib/gsap-utils';
 
       registerPlugins();
 
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        gsap.from('.cv-hero__l > *', { autoAlpha: 0, y: 12, stagger: 0.06, duration: 0.4 });
+        if (releaseIntro()) {
+          gsap.fromTo('.cv-hero__l > *', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, stagger: 0.06, duration: 0.4 });
+        }
         ScrollTrigger.batch('.cv-exp-item', {
           onEnter: els => gsap.from(els, { y: 16, autoAlpha: 0, stagger: 0.1, duration: 0.45 }),
           once: true,
@@ -264,7 +266,7 @@ const cursosByCategory = cursos.reduce<Record<string, typeof cursos>>((acc, curs
         margin-top: 8px;
         font-size: var(--fs-md);
         font-weight: 500;
-        color: var(--accent);
+        color: var(--accent-text);
       }
       .cv-summary {
         font-size: var(--fs-lg);
@@ -294,7 +296,7 @@ const cursosByCategory = cursos.reduce<Record<string, typeof cursos>>((acc, curs
       .cv-facts dt { color: var(--text-dim); }
       .cv-facts dd { margin: 0; color: var(--text-strong); overflow-wrap: anywhere; }
       .cv-facts a { color: var(--text-strong); }
-      .cv-facts a:hover { color: var(--accent); }
+      .cv-facts a:hover { color: var(--accent-text); }
 
       .cv-exp-list { display: flex; flex-direction: column; }
       .cv-exp-item {
@@ -317,7 +319,7 @@ const cursosByCategory = cursos.reduce<Record<string, typeof cursos>>((acc, curs
         font-size: var(--fs-caption);
         color: var(--text-dim);
       }
-      .cv-exp__cert:hover { color: var(--accent); }
+      .cv-exp__cert:hover { color: var(--accent-text); }
       .cv-exp__role {
         display: flex;
         flex-direction: column;
@@ -419,7 +421,7 @@ const cursosByCategory = cursos.reduce<Record<string, typeof cursos>>((acc, curs
         padding-top: 4px;
         overflow-wrap: anywhere;
       }
-      .cv-proj__link:hover { color: var(--accent); }
+      .cv-proj__link:hover { color: var(--accent-text); }
 
       .cv-two-col {
         display: grid;
@@ -449,7 +451,7 @@ const cursosByCategory = cursos.reduce<Record<string, typeof cursos>>((acc, curs
         font-size: var(--fs-caption);
         color: var(--text-dim);
       }
-      .cv-edu__cert:hover { color: var(--accent); }
+      .cv-edu__cert:hover { color: var(--accent-text); }
 
       .cv-spec {
         border: 1px solid var(--border);
@@ -505,7 +507,7 @@ const cursosByCategory = cursos.reduce<Record<string, typeof cursos>>((acc, curs
         font-weight: 500;
         color: var(--text-muted);
       }
-      .cv-spec__cert-link:hover { color: var(--accent); }
+      .cv-spec__cert-link:hover { color: var(--accent-text); }
     </style>
   </body>
 </html>

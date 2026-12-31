@@ -29,8 +29,8 @@ Supuesto (no pedido explícitamente): cada regla lleva un test E2E donde sea pra
 
 | ID | Specs | Issue | Ruta | Estado | Evidencia |
 |---|---|---|---|---|---|
-| T1 | S1 | #38 | inline | hecho | 5 tests en rojo antes, verdes después (`tests/e2e/mobile-layout.spec.ts`, `responsive.spec.ts`) |
-| T2 | S2 | #39 | inline | pendiente | arreglo de la carga 3D ya escrito, guardado en `git stash` |
+| T1 | S1 | #38 | inline, corrección delegada | hecho | PR #42, merge `598487d` en `main`; 128 E2E en verde; revisión a ciegas aprobada |
+| T2 | S2 | #39 | carga 3D inline; resto delegado (contexto de la sesión) | hecho salvo L7 | `tests/e2e/loading-polish.spec.ts` (11 de 17 en rojo antes, 17 verdes después); 196 E2E en verde |
 | T3 | S3 | #40 | por definir | pendiente | |
 | T4 | S4 | #41 | por definir | pendiente | |
 
@@ -48,3 +48,17 @@ Supuesto (no pedido explícitamente): cada regla lleva un test E2E donde sea pra
   o «falló la descarga» queda para T2, que es donde se toca `HeroCanvas.astro`.
 - **L5** (2026-12-31, T1): los tests del menú de docs dependen de la API de GitHub; con el límite sin
   token devuelven 403 y el test se salta en vez de fallar.
+- **L6** (2026-12-31, T1): la revisión a ciegas de duck dio cuatro hallazgos de gravedad media. Dos se
+  aceptaron y se corrigieron en el PR #42 (el drawer quedaba abierto al ensanchar el viewport; los tests
+  nuevos se saltaban ante cualquier error del servidor). Uno se refutó (desborde del byline). Uno ya
+  existía antes del cambio y pasa a T4: si se cierra la lista de secciones de un curso en el teléfono y
+  se ensancha la ventana, la lista queda oculta en escritorio (`CourseNav.astro:21`).
+- **L7** (2026-12-31, T2): quedan fuera de T2 dos puntos de S2, a decidir por una persona: el póster
+  estático de la escena 3D (el encuadre de la escena cambia con el viewport y una imagen fija que no
+  coincida produce otro salto) y comprimir los PNG de `public/cv` y `public/paginas` (cambiar de formato
+  cambia URLs que el contenido de la base referencia). El contraste se resuelve con un token nuevo
+  `--accent-text` sin tocar `--accent`.
+- **L8** (2026-12-31, T2): el texto del hero se oculta antes del primer pintado con `html.anim-pending`
+  y cada página lo libera al animar. Si los scripts tardan más de 1,5 s el texto se muestra igual y la
+  animación de entrada se saltea, para no volver a esconder lo que ya se está leyendo. Contraste medido:
+  `--accent-text #007f62` 4,99:1 sobre blanco (antes 2,66:1), `--text-dim #6e6e6e` 5,10:1 (antes 3,54:1).
