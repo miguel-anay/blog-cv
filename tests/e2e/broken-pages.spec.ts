@@ -157,3 +157,15 @@ test.describe('social preview image', () => {
     expect(response.headers()['content-type']).toContain('image/png');
   });
 });
+
+test.describe('blog search robustness', () => {
+  test('a query cut in the middle of an emoji answers 200', async ({ page }) => {
+    const res = await page.goto(`/blog?q=${'a'.repeat(199)}${encodeURIComponent('😀')}b`);
+    expect(res?.status()).toBe(200);
+  });
+
+  test('the placeholder names only what is searched', async ({ page }) => {
+    await page.goto('/blog');
+    await expect(page.locator('input[name="q"]')).toHaveAttribute('placeholder', 'Buscar por título, descripción o categoría');
+  });
+});
