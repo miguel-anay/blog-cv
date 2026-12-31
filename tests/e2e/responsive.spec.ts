@@ -48,6 +48,17 @@ test.describe('mobile nav', () => {
     await expect(drawer).toBeHidden();
   });
 
+  test('drawer closes itself when the viewport widens to desktop', async ({ page }) => {
+    await page.goto('/');
+    const toggle = page.locator('[data-mobile-nav-toggle]');
+    await toggle.click();
+    await expect(page.locator('[data-mobile-nav]')).toBeVisible();
+    await page.setViewportSize({ width: 1024, height: 812 });
+    await expect(page.locator('[data-mobile-nav]')).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
+  });
+
   test('desktop nav is hidden on mobile', async ({ page }) => {
     await page.goto('/');
     const desktopNav = page.locator('.site-nav');

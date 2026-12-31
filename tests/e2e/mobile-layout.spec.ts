@@ -7,9 +7,13 @@ const COURSE = '/courses/astro-desde-cero/';
 const ARTICLE_WITH_UPDATE = '/blog/deploy-sin-llaves-oidc-ssm-terraform-en-capas/';
 const DOCS_REPO = '/docs/duck-kit';
 
-async function open(page: Page, path: string): Promise<void> {
-  const response = await page.goto(path);
-  test.skip(response?.status() !== 200, `${path} is not available`);
+// Skips only when the page does not exist (404). `skipOn502` is for /docs, where
+// a GitHub outage answers 502; any other non-200 status fails the test.
+async function open(page: Page, path: string, { skipOn502 = false } = {}): Promise<void> {
+  const status = (await page.goto(path))?.status();
+  test.skip(status === 404, `${path} is not available`);
+  test.skip(skipOn502 && status === 502, `${path}: GitHub was unavailable`);
+  expect(status, `${path} answered ${status}`).toBe(200);
 }
 
 const top = (page: Page, selector: string) =>
@@ -55,7 +59,7 @@ test.describe('phone layout', () => {
     await page.route('**/*', (route) =>
       route.request().resourceType() === 'script' ? route.abort() : route.continue(),
     );
-    await open(page, DOCS_REPO);
+    await open(page, DOCS_REPO, { skipOn502: true });
     await expect(page.locator('#docs-tree-panel')).not.toHaveAttribute('open', /.*/);
   });
 });
@@ -74,7 +78,7 @@ test.describe('desktop layout', () => {
     await page.route('**/*', (route) =>
       route.request().resourceType() === 'script' ? route.abort() : route.continue(),
     );
-    await open(page, DOCS_REPO);
+    await open(page, DOCS_REPO, { skipOn502: true });
     await expect(page.locator('#docs-tree-panel')).toHaveAttribute('open', /.*/);
   });
 });

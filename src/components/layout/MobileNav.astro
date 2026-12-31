@@ -208,6 +208,12 @@ const isActive = (href: string) => {
       }
     });
 
+    // The drawer lives in <body>, so the wrapper's display:none no longer hides
+    // it once the viewport reaches the desktop breakpoint.
+    window.matchMedia("(min-width: 768px)").addEventListener("change", (e) => {
+      if (e.matches && toggle.getAttribute("aria-expanded") === "true") closeDrawer();
+    });
+
     // Focus trap: Tab / Shift+Tab cycle within drawer
     drawer.addEventListener("keydown", (e) => {
       if (e.key !== "Tab") return;
