@@ -89,7 +89,7 @@ test.describe('blog search follow-ups', () => {
   });
 
   test('page=1, junk and search pages are left alone', async ({ page }) => {
-    for (const url of ['/blog?page=1', '/blog?page=abc', '/blog?page=0', '/blog?q=a&page=2']) {
+    for (const url of ['/blog?page=1', '/blog?page=abc', '/blog?page=0', '/blog?page=99999999999999999999999', '/blog?q=a&page=2']) {
       await page.goto(url);
       expect(new URL(page.url()).pathname, url).toBe('/blog');
     }
@@ -113,6 +113,23 @@ test.describe('long content inside an article', () => {
       client: document.documentElement.clientWidth,
     }));
     expect(scroll).toBeLessThanOrEqual(client);
+    // The table must scroll sideways instead of squeezing its columns and breaking words.
+    const cell = await page.evaluate(() => {
+      const prose = document.querySelector('.prose')!;
+      const t = document.createElement('table');
+      const words = ['Herramienta', 'Descripcion', 'Comando', 'Resultado', 'Observaciones', 'Alternativa'];
+      t.innerHTML = `<tr>${words.map((w) => `<th>${w}</th>`).join('')}</tr>`;
+      prose.append(t);
+      const th = t.querySelector('th')!;
+      const probe = document.createElement('span');
+      probe.textContent = words[0];
+      probe.style.whiteSpace = 'nowrap';
+      th.append(probe);
+      const wordWidth = probe.getBoundingClientRect().width;
+      probe.remove();
+      return { width: th.getBoundingClientRect().width, wordWidth };
+    });
+    expect(cell.width).toBeGreaterThanOrEqual(cell.wordWidth);
   });
 });
 

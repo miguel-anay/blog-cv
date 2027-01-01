@@ -15,7 +15,8 @@ const searching = q !== "";
 const requested = parseInt(Astro.url.searchParams.get("page") ?? "1", 10);
 
 // The canonical pager is /blog/page/N; without a search `?page=N` would be silently ignored.
-if (!searching && /^\d+$/.test(Astro.url.searchParams.get("page") ?? "") && requested > 1) {
+// Six digits at most: a longer number would print in exponent notation.
+if (!searching && /^\d{1,6}$/.test(Astro.url.searchParams.get("page") ?? "") && requested > 1) {
   return Astro.redirect(`/blog/page/${requested}`);
 }
 

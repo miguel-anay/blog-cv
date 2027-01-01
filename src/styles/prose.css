@@ -406,6 +406,9 @@
   max-width: 100%;
   overflow-x: auto;
   border-collapse: collapse;
+  /* Cells keep whole words: with the inherited `anywhere` the columns shrink to one
+     character and the table never scrolls. */
+  overflow-wrap: normal;
 }
 
 .prose th,
