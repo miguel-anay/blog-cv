@@ -107,7 +107,7 @@ const lastUpdated = allArticles[0]?.publishedAt
               </p>
 
               <div class="hero__cta">
-                <a href={`/blog/${featured?.slug ?? ""}/`} class="btn-primary">
+                <a href={featured?.slug ? `/blog/${featured.slug}/` : "/blog"} class="btn-primary">
                   Leer el último artículo
                 </a>
                 <a href="/rss.xml" class="btn-ghost">Suscribirse por RSS</a>
@@ -194,7 +194,7 @@ const lastUpdated = allArticles[0]?.publishedAt
               pubDate={new Date(post.publishedAt)}
               slug={post.slug || post.documentId}
               index={i + 2}
-              readMin={5}
+              readMin={post.readMin ?? 1}
               categories={post.categories}
             />
           ))}

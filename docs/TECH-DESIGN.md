@@ -56,7 +56,7 @@ va a `src/components/` o `src/lib/`.
 
 | Feature | Rutas (`src/pages`) | Código propio | Acceso a datos |
 |---|---|---|---|
-| **blog** | `blog/`, `blog/[...slug]`, `blog/page/[page]`, `blog/category/[slug]`, `blog/categories`, `rss.xml.js`, `sitemap.xml.js` | `features/blog/components` (`DiagramBlock`, `FormattedDate`) | `getArticles`, `getArticleBySlug`, `getCategories` en `lib/api.ts` |
+| **blog** | `blog/`, `blog/[...slug]`, `blog/page/[page]`, `blog/category/[slug]`, `blog/categories`, `rss.xml.js`, `sitemap.xml.js` | `features/blog/components` (`DiagramBlock`) | `getArticles`, `getArticleBySlug`, `getCategories` en `lib/api.ts` |
 | **cv** | `cv.astro`, `about.astro` | secciones dentro de la página | `getCv` en `lib/api.ts` (tablas `cv_*`) |
 | **courses** | `courses/`, `courses/[slug]`, `courses/[slug]/sections` | `features/courses/components`, `lib/sessions.ts` | `getCourses`, `getCourseBySlug` |
 | **exams** | `exams/`, `exams/[slug]`, `exams/[slug]/attempt/[attemptId]` (+ `results`), `api/exams/attempts/**` | `features/exams/lib` (`timer`, `scoring`, `attempt-controller`), componentes de intento | `lib/exam-api.ts` |

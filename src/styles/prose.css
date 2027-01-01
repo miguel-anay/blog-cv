@@ -11,6 +11,7 @@
   font-size: var(--fs-md);
   line-height: 1.7;
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .prose > * + * {
@@ -397,4 +398,22 @@
   .prevnext__card--next {
     text-align: left;
   }
+}
+
+/* Wide tables scroll on their own instead of widening the page. */
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  /* Cells keep whole words: with the inherited `anywhere` the columns shrink to one
+     character and the table never scrolls. */
+  overflow-wrap: normal;
+}
+
+.prose th,
+.prose td {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  text-align: left;
 }
