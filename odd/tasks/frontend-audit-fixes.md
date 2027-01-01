@@ -29,10 +29,10 @@ Supuesto (no pedido explícitamente): cada regla lleva un test E2E donde sea pra
 
 | ID | Specs | Issue | Ruta | Estado | Evidencia |
 |---|---|---|---|---|---|
-| T1 | S1 | #38 | inline, corrección delegada | hecho | PR #42, merge `598487d` en `main`; 128 E2E en verde; revisión a ciegas aprobada |
-| T2 | S2 | #39 | carga 3D inline; resto delegado (contexto de la sesión) | hecho salvo L7 | `tests/e2e/loading-polish.spec.ts` (11 de 17 en rojo antes, 17 verdes después); 196 E2E en verde |
-| T3 | S3 | #40 | delegado (contexto de la sesión) | hecho | `tests/e2e/broken-pages.spec.ts` (rojo antes, verde después), `src/features/blog/search.test.ts` |
-| T4 | S4 | #41 | delegado (contexto de la sesión); renderer y docs inline | hecho | `tests/e2e/minor-fixes.spec.ts` (rojo antes, verde después) |
+| T1 | S1 | #38 | inline, corrección delegada | hecho | PR #42, merge `598487d`; revisión a ciegas de duck aprobada |
+| T2 | S2 | #39 | carga 3D inline; resto delegado (contexto de la sesión) | hecho salvo L7 | PR #43, merge `13a1a95`; `tests/e2e/loading-polish.spec.ts` (11 de 17 en rojo antes, 17 verdes después) |
+| T3 | S3 | #40 | delegado (contexto de la sesión) | hecho | PR #44, merge `24c57ad`; `tests/e2e/broken-pages.spec.ts`, `src/features/blog/search.test.ts`; revisión a ciegas de duck aprobada |
+| T4 | S4 | #41 | delegado (contexto de la sesión); renderer y docs inline | hecho | PR #45, merge `f7a7267`; `tests/e2e/minor-fixes.spec.ts`; revisión nativa de gentle-ai aprobada |
 
 ## Log
 
@@ -75,3 +75,24 @@ Supuesto (no pedido explícitamente): cada regla lleva un test E2E donde sea pra
   datos reales y quedó con un valor de respaldo. La rama Strapi de `RichTextRenderer.astro` se dejó:
   `body` es JSON libre y no se puede probar que `__component` nunca aparezca. `SITE_TITLE` y
   `SITE_DESCRIPTION` copian los valores que el home ya toma de la base.
+- **L12** (2026-12-31, T3): la revisión a ciegas aceptó cuatro hallazgos, corregidos con su test: la
+  búsqueda leía solo los 1000 artículos más recientes, un fallo de la base se mostraba como «0
+  resultados», una consulta cortada a mitad de un emoji respondía 500, y el placeholder prometía buscar
+  en el contenido. Rechazado: agregar caché a las búsquedas (decisión de diseño aparte).
+- **L13** (2026-12-31, T4): la evaluación nativa dio riesgo alto porque el commit borra un archivo con
+  bit de ejecución (`DynamicContent.astro`); el dueño aceptó la revisión. Aprobada con cinco notas; dos
+  se comprobaron y corrigieron (tablas que cortaban palabras en teléfono, redirección de `?page=N` sin
+  tope de dígitos).
+- **L14** (2026-12-31, cierre de la serie): las cuatro sub-issues quedaron en Done y en producción
+  (último merge `f7a7267`). Pendiente, a decisión del dueño:
+  - póster estático para la escena 3D y compresión de los PNG de `public/cv` y `public/paginas` (L7);
+  - botón de PDF del CV: se quitó hasta que exista `public/cv.pdf`;
+  - `public/og-default.png` es una imagen generada, reemplazable por una diseñada;
+  - suscripción por correo: el bloque del home enlaza al RSS; un backend de suscripción sería una
+    feature nueva;
+  - caché para `/blog?q=` y `/cv.json`;
+  - la rama Strapi de `RichTextRenderer.astro`, que no se pudo demostrar muerta;
+  - el test de exámenes deja un intento de invitado sin enviar por corrida, igual que `exam-flow.spec.ts`.
+  Sin verificar: perfilado en producción de la carga del 3D; los estados de error que requieren una
+  base caída (aviso del buscador, 503 de `/cv.json`) solo tienen test unitario o ninguno. El tablero no
+  tiene columna de pruebas, así que la historia #37 sigue en «In Progress» hasta que el dueño la cierre.
